@@ -15,7 +15,7 @@ reducers:{
     loginSuccess:(state,action:PayloadAction<LoginResponse>)=>{
        state.user = {
         id: action.payload.id,
-        userName: action.payload.userName,
+        username: action.payload.username,
         email: action.payload.email,
         firstName: action.payload.firstName,
         lastName: action.payload.lastName,
@@ -24,7 +24,7 @@ reducers:{
       };
 
 
-state.token=action.payload.AccessToken,
+state.token=action.payload.accessToken,
 state.isAuthenticated=true
 },
 //updating state after logout

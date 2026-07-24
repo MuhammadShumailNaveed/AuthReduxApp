@@ -1,32 +1,68 @@
 import React, {useState} from 'react';
-import {SafeAreaViewBase, Text, View} from 'react-native';
+import {
+  SafeAreaView,
+  Text,
+  View,
+  Alert,
+} from 'react-native';
+import {useMutation} from '@tanstack/react-query';
 
 import styles from './style';
 
-import { CustomInput } from '../../components/custom-input';
-import { CustomButton } from '../../components/custom-button';
+import {CustomInput} from '../../components/custom-input';
+import {CustomButton} from '../../components/custom-button';
+
+import {loginUser} from '../../services/authService';
+import {useAppDispatch} from '../../redux/hooks';
+import {loginSuccess} from '../../redux/slices/authSlice';
 
 const Login = () => {
+  const dispatch = useAppDispatch();
+
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
 
- const handleLogin = () => {
-  setLoading(true);
+  const loginMutation = useMutation({
+    mutationFn: loginUser,
 
-  setTimeout(() => {
-    console.log('Login Successful');
+    onSuccess: response => {
+      dispatch(loginSuccess(response));
 
-    setLoading(false);
-  }, 2000);
-};
+      console.log('Login Successful');
+    },
+
+    onError: error => {
+      console.log('Login Failed:', error);
+
+      Alert.alert(
+        'Login Failed',
+        'Invalid username or password.',
+      );
+    },
+  });
+
+  const handleLogin = () => {
+    if (!username.trim() || !password.trim()) {
+      Alert.alert(
+        'Validation',
+        'Please enter username and password.',
+      );
+      return;
+    }
+
+    loginMutation.mutate({
+      username,
+      password,
+    });
+  };
+
   const togglePasswordVisibility = () => {
-  setShowPassword(previous => !previous);
-};
+    setShowPassword(previous => !previous);
+  };
 
   return (
-    <SafeAreaViewBase style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <Text style={styles.title}>
         Welcome Back
       </Text>
@@ -41,27 +77,29 @@ const Login = () => {
         onChangeText={setUsername}
         autoCapitalize="none"
       />
-<CustomInput
-  placeholder="Password"
-  value={password}
-  onChangeText={setPassword}
-  secureTextEntry={!showPassword}
-  rightIcon={
-    <Text>
-      {showPassword ? '🙈' : '👁️'}
-    </Text>
-  }
-  rightIconOnPress={togglePasswordVisibility}
-/>
+
+      <CustomInput
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry={!showPassword}
+        rightIcon={
+          <Text>
+            {showPassword ? '🙈' : '👁️'}
+          </Text>
+        }
+        rightIconOnPress={togglePasswordVisibility}
+      />
 
       <View style={styles.buttonContainer}>
         <CustomButton
           lable="Login"
           onPress={handleLogin}
-          
+          loading={loginMutation.isPending}
+          disabled={loginMutation.isPending}
         />
       </View>
-    </SafeAreaViewBase>
+    </SafeAreaView>
   );
 };
 

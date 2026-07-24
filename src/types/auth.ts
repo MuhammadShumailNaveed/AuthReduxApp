@@ -3,18 +3,23 @@
 //will be used in usaer profile screen
 export interface User{
 id:number
-userName:string
+username:string
 email:string
 firstName:string
 lastName:string
 gender:string
 image:string
 }
+// Login request body
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
 //extends function is used to add to more properties in the user other than Api response to store it in redux store
 //will be used in auth service
 export interface LoginResponse extends User{
-AccessToken:string;
-RefreshToken:string
+accessToken:string;
+refreshToken:string
 }
 
 //types and initial state declaration for the user that the user token and isAuthenticated can be either null or a string
